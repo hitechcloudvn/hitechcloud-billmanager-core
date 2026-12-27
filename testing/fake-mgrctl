@@ -1,0 +1,99 @@
+#!/usr/bin/env php
+<?php
+
+/*
+ * Stand-in for /usr/local/mgr5/sbin/mgrctl used by the protocol simulation (no BILLmanager needed).
+ * Usage like the real tool: fake-mgrctl -m billmgr -o xml <function> key=value ...
+ * State: FAKE_BILLMGR_DSN (PDO DSN of the simulated BILLmanager database), FAKE_BILLMGR_MODULES (JSON file
+ * {module id: {param: value}}), FAKE_BILLMGR_CALLS (JSON lines log of every call).
+ * It applies the documented effect of each completion function to the database (status, expiredate, params).
+ */
+
+declare(strict_types=1);
+
+$args = array_slice($argv, 1);
+$func = '';
+$params = [];
+for ($i = 0; $i < count($args); $i++) {
+    if (in_array($args[$i], ['-m', '-o'], true)) {
+        $i++;
+        continue;
+    }
+    if ($func === '') {
+        $func = $args[$i];
+        continue;
+    }
+    [$k, $v] = array_pad(explode('=', $args[$i], 2), 2, '');
+    $params[$k] = $v;
+}
+file_put_contents((string) getenv('FAKE_BILLMGR_CALLS'), json_encode(['func' => $func, 'params' => $params]) . "\n", FILE_APPEND);
+
+$pdo = new PDO((string) getenv('FAKE_BILLMGR_DSN'), null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+$q = static function (string $sql, array $a = []) use ($pdo): PDOStatement {
+    $st = $pdo->prepare($sql);
+    $st->execute($a);
+
+    return $st;
+};
+$doc = new SimpleXMLElement('<?xml version="1.0" encoding="UTF-8"?><doc/>');
+$elid = (int) ($params['elid'] ?? 0);
+$setStatus = static fn (int $status) => $q('UPDATE item SET status = ? WHERE id = ?', [$status, $elid]);
+
+switch (true) {
+    case $func === 'paramlist':
+        $doc->addChild('elem')->addChild('DBName', 'billmgr');
+        break;
+    case $func === 'processing.edit':
+        $modules = json_decode((string) file_get_contents((string) getenv('FAKE_BILLMGR_MODULES')), true);
+        $doc->addChild('elid', (string) $elid);
+        foreach ($modules[(string) $elid] ?? [] as $k => $v) {
+            $doc->addChild($k, htmlspecialchars((string) $v, ENT_XML1));
+        }
+        break;
+    case $func === 'service.saveparam':
+        $q('DELETE FROM itemparam WHERE item = ? AND intname = ?', [$elid, $params['name']]);
+        $q('INSERT INTO itemparam (item, intname, value) VALUES (?, ?, ?)', [$elid, $params['name'], $params['value'] ?? '']);
+        break;
+    case $func === 'service.setexpiredate':
+        $q('UPDATE item SET expiredate = ? WHERE id = ?', [$params['expiredate'], $elid]);
+        break;
+    case $func === 'service.setstatus':
+        $q('DELETE FROM itemparam WHERE item = ? AND intname = ?', [$elid, 'service_status']);
+        $q('INSERT INTO itemparam (item, intname, value) VALUES (?, ?, ?)', [$elid, 'service_status', $params['service_status']]);
+        break;
+    case str_ends_with($func, '.open') && $func !== 'service.open':
+        $setStatus(2);
+        break;
+    case $func === 'service.postsuspend':
+        $setStatus(3);
+        break;
+    case $func === 'service.postresume':
+        $setStatus(2);
+        break;
+    case $func === 'service.postclose':
+        $setStatus(4);
+        break;
+    case $func === 'service.postsetparam':
+        $q('UPDATE item SET lastpricelist = NULL WHERE id = ?', [$elid]);
+        break;
+    case $func === 'service.changepricelist.rollback':
+        $q('UPDATE item SET pricelist = lastpricelist, lastpricelist = NULL WHERE id = ?', [$elid]);
+        break;
+    case in_array($func, ['service.postprolong', 'service.postopen', 'runningoperation.setmanual', 'task.edit'], true):
+        break;
+    case $func === 'runningoperation.edit':
+        $q('UPDATE runningoperation SET trycount = trycount + 1 WHERE id = ?', [$elid]);
+        break;
+    case $func === 'task.gettype':
+        $doc->addChild('task_type', '7');
+        break;
+    case $func === 'service_profile2processingmodule.edit':
+        $q('INSERT INTO service_profile2processingmodule (service_profile, processingmodule, type, externalid) VALUES (?, ?, ?, ?)',
+            [$params['service_profile'], $params['processingmodule'], $params['type'], $params['externalid']]);
+        break;
+    default:
+        $doc->addChild('error')->addAttribute('type', 'missing_function');
+        echo $doc->asXML();
+        exit(1);
+}
+echo $doc->asXML();

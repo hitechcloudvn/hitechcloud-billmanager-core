@@ -1,0 +1,21 @@
+#!/usr/bin/env php
+<?php
+
+// Usage: hitechcloud-billmanager-generate <group> <target dir>
+// Writes processing/pmhitechcloud<group>, etc/xml/billmgr_mod_pmhitechcloud<group>.xml, install.sh, uninstall.sh.
+
+declare(strict_types=1);
+
+foreach ([__DIR__ . '/../vendor/autoload.php', __DIR__ . '/../../../autoload.php'] as $file) {
+    if (is_file($file)) {
+        require $file;
+        break;
+    }
+}
+
+if ($argc !== 3) {
+    fwrite(STDERR, "usage: hitechcloud-billmanager-generate <group> <target dir>\ngroups: " . implode(', ', \HiTechCloud\BillManager\Definition::groups()) . "\n");
+    exit(2);
+}
+\HiTechCloud\BillManager\Generator::write(\HiTechCloud\BillManager\Definition::for($argv[1]), $argv[2]);
+echo "generated {$argv[1]} in {$argv[2]}\n";

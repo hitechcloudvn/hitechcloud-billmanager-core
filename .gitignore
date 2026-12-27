@@ -1,0 +1,10 @@
+/vendor/
+/lib/
+/dist/
+composer.lock
+.phpunit.cache/
+.phpunit.result.cache
+*.zip
+.env
+.idea/
+.vscode/

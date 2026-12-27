@@ -1,0 +1,39 @@
+{
+    "name": "hitechcloud/billmanager-core",
+    "description": "Shared core of the HiTechCloud reseller processing modules for ISPsystem BILLmanager 6 (protocol, BILLmanager bridge, service and registrar modules)",
+    "type": "library",
+    "license": "MIT",
+    "homepage": "https://github.com/hitechcloudvn/hitechcloud-billmanager-core",
+    "keywords": ["hitechcloud", "billmanager", "ispsystem", "processing-module", "reseller", "registrar"],
+    "require": {
+        "php": ">=8.1",
+        "ext-pdo": "*",
+        "ext-simplexml": "*",
+        "ext-dom": "*",
+        "hitechcloud/reseller": "^0.1.2"
+    },
+    "require-dev": {
+        "ext-pdo_sqlite": "*",
+        "phpunit/phpunit": "^10.5",
+        "phpstan/phpstan": "^2.1",
+        "squizlabs/php_codesniffer": "^3.10"
+    },
+    "suggest": {
+        "ext-pdo_mysql": "Required on the BILLmanager server to read services and tariffs from the BILLmanager database"
+    },
+    "autoload": {
+        "psr-4": {
+            "HiTechCloud\\BillManager\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "HiTechCloud\\BillManager\\Tests\\": "tests/"
+        }
+    },
+    "bin": ["bin/hitechcloud-billmanager-catalog", "bin/hitechcloud-billmanager-generate"],
+    "config": {
+        "sort-packages": true
+    },
+    "minimum-stability": "stable"
+}
