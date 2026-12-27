@@ -62,7 +62,8 @@ if (!is_file(\$autoload)) {
 }
 require \$autoload;
 
-[\$code, \$output] = \\HiTechCloud\\BillManager\\Runner::forGroup('{$d->group}')->run(\$argv);
+\$arguments = array_values(array_map('strval', (array) (\$_SERVER['argv'] ?? [])));
+[\$code, \$output] = \\HiTechCloud\\BillManager\\Runner::forGroup('{$d->group}')->run(\$arguments);
 echo \$output;
 exit(\$code);
 
