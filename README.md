@@ -1,10 +1,20 @@
-# HiTechCloud reseller modules for BILLmanager 6 — core
+<p align="center"><img src="docs/presentation/images/banner-en.png" alt="HiTechCloud Reseller Core for BILLmanager: Shared PHP code of the ten HiTechCloud processing modules for BILLmanager 6"></p>
 
-[Tiếng Việt](README.vi.md)
+# HiTechCloud Reseller Core for BILLmanager
 
-Shared core of the HiTechCloud **processing modules** for [ISPsystem BILLmanager 6](https://www.ispsystem.com/billmanager). The modules let a hosting provider that bills with BILLmanager resell HiTechCloud services (cloud servers, GPU, dedicated servers, storage, hosting & email, SSL, DNS, software licenses, managed services and domains) from its own my.hitechcloud.vn reseller account, through the public **HiTechCloud User API** (`https://api.hitechcloud.vn/api`, sandbox `https://ote.hitechcloud.vn/api`).
+**English** · [Tiếng Việt](README.vi.md)
 
-You do not install this package by hand: every module release zip bundles it. Install the modules you need:
+Core of the HiTechCloud processing modules for [ISPsystem BILLmanager 6](https://www.ispsystem.com/billmanager). It speaks the BILLmanager command line protocol on one side and the public User API of [my.hitechcloud.vn](https://my.hitechcloud.vn) on the other, through [hitechcloud-reseller-php](https://github.com/hitechcloudvn/hitechcloud-reseller-php) and the official SDK [hitechcloud-sdk](https://github.com/hitechcloudvn/hitechcloud-sdk). Hosting providers do not install it by hand: every module zip bundles it.
+
+**Showcase**: [features, flow, components](docs/presentation/SHOWCASE.md) · **Overview deck**: [PowerPoint](docs/presentation/hitechcloud-billmanager-core-en.pptx), [PDF](docs/presentation/hitechcloud-billmanager-core-en.pdf)
+
+<p align="center"><img src="docs/presentation/images/features-en.png" alt="What the core provides: Command protocol; BILLmanager bridge; Tariff resolver; Catalog tool; Module generator; Protocol simulation"></p>
+
+## How it works
+
+<p align="center"><img src="docs/presentation/images/flow-en.png" alt="Start → Read → Call → Finish"></p>
+
+## Modules by service group
 
 | Group | Repository | BILLmanager module | Product types it accepts |
 |---|---|---|---|
@@ -19,8 +29,7 @@ You do not install this package by hand: every module release zip bundles it. In
 | Managed & Network Services | [hitechcloud-billmanager-services](https://github.com/hitechcloudvn/hitechcloud-billmanager-services) | `pmhitechcloudservices` | `hitechcloudservices` |
 | Domains (registrar) | [hitechcloud-billmanager-domains](https://github.com/hitechcloudvn/hitechcloud-billmanager-domains) | `pmhitechclouddomains` | `domain` |
 
-## How it works
-
+## Execution protocol
 BILLmanager 6 runs a processing module as a separate program: `/usr/local/mgr5/processing/pmXXX --command <command> --item <service id> --runningoperation <id>`, described by `/usr/local/mgr5/etc/xml/billmgr_mod_pmXXX.xml` ([ISPsystem: custom processing module](https://www.ispsystem.com/docs/b6c/developer-section/integration-and-extension-of-billmanager/modules/creating-modules/how-to-add-a-custom-processing-module), [registrar module](https://www.ispsystem.com/docs/b6c/developer-section/integration-and-extension-of-billmanager/modules/creating-modules/how-to-add-a-domain-registrar-module)). Each HiTechCloud module is such a program, written in PHP like ISPsystem's own PHP registrar example:
 
 1. reads the service, its tariff and the module settings: the BILLmanager database (`item`, `itemparam`, `pricelist`, `pricelistparam`, `itemtype`, `service_profile*`) with the credentials from `mgrctl paramlist`, and `mgrctl processing.edit` for the settings (BILLmanager returns encrypted settings decrypted);
@@ -63,7 +72,7 @@ HITECHCLOUD_TOKEN=hbuat_... lib/hitechcloud-billmanager-cloudserver/vendor/bin/h
 
 BILLmanager 6 on AlmaLinux 9 or Ubuntu 24.04, `php-cli` 8.1 or newer with `pdo_mysql`, `simplexml`, `dom`, `curl`, `mbstring`, and `proc_open` allowed (the module calls `mgrctl`). A my.hitechcloud.vn account with a personal access token (`hbuat_…`, recommended: each BILLmanager call is a new process and a token avoids a password sign-in per call) and enough account credit.
 
-## Honest limitations
+## Limitations
 
 1. **Not run on a real BILLmanager yet.** BILLmanager is commercial, its trial needs a dedicated server (no Docker support), and none was available. The modules follow ISPsystem's documentation and PHP example; they are tested with a protocol simulation (below) and on the HiTechCloud OTE sandbox. Please test on your BILLmanager with the OTE environment first and report problems.
 2. The tariff form `pricelist.pmhitechcloud<group>` follows ISPsystem's Nextcloud example; if your BILLmanager does not show it, use the *Product map* setting.
@@ -81,3 +90,7 @@ OTE (27/12/2026, sandbox customer, every request locked to `ote.hitechcloud.vn`)
 ## License
 
 MIT
+
+## Project documents
+
+[License](LICENSE) · [Security policy](SECURITY.md) · [Contributing](CONTRIBUTING.md) · [Code of conduct](CODE_OF_CONDUCT.md) · [Support](SUPPORT.md) · [Changelog](CHANGELOG.md)
