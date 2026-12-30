@@ -1,10 +1,20 @@
-# Module đại lý HiTechCloud cho BILLmanager 6 — lõi
+<p align="center"><img src="docs/presentation/images/banner-vi.png" alt="HiTechCloud Reseller Core cho BILLmanager: Mã PHP dùng chung của mười module xử lý HiTechCloud cho BILLmanager 6"></p>
 
-[English](README.md)
+# HiTechCloud Reseller Core cho BILLmanager
 
-Lõi dùng chung của các **module xử lý (processing module)** HiTechCloud cho [ISPsystem BILLmanager 6](https://www.ispsystem.com/billmanager). Nhà cung cấp hosting đang tính cước bằng BILLmanager dùng các module này để bán lại dịch vụ HiTechCloud (cloud server, GPU, máy chủ riêng, lưu trữ, hosting & email, SSL, DNS, bản quyền phần mềm, dịch vụ quản lý và tên miền) từ tài khoản đại lý my.hitechcloud.vn của mình, qua **HiTechCloud User API** công khai (`https://api.hitechcloud.vn/api`, sandbox `https://ote.hitechcloud.vn/api`).
+[English](README.md) · **Tiếng Việt**
 
-Không cần cài gói này riêng: gói zip phát hành của từng module đã kèm sẵn. Cài các module cần dùng:
+Lõi của các module xử lý HiTechCloud cho [ISPsystem BILLmanager 6](https://www.ispsystem.com/billmanager). Một đầu nói giao thức dòng lệnh của BILLmanager, đầu kia gọi User API công khai của [my.hitechcloud.vn](https://my.hitechcloud.vn), qua [hitechcloud-reseller-php](https://github.com/hitechcloudvn/hitechcloud-reseller-php) và SDK chính thức [hitechcloud-sdk](https://github.com/hitechcloudvn/hitechcloud-sdk). Nhà cung cấp hosting không cần cài riêng: zip của từng module đã kèm sẵn.
+
+**Showcase**: [tính năng, luồng xử lý, thành phần](docs/presentation/SHOWCASE.vi.md) · **Bài giới thiệu**: [PowerPoint](docs/presentation/hitechcloud-billmanager-core-vi.pptx), [PDF](docs/presentation/hitechcloud-billmanager-core-vi.pdf)
+
+<p align="center"><img src="docs/presentation/images/features-vi.png" alt="Lõi cung cấp những gì: Giao thức lệnh; Cầu nối BILLmanager; Tra biểu giá; Công cụ danh mục; Sinh module; Mô phỏng giao thức"></p>
+
+## Cách hoạt động
+
+<p align="center"><img src="docs/presentation/images/flow-vi.png" alt="Khởi chạy → Đọc dữ liệu → Gọi API → Kết thúc"></p>
+
+## Module theo nhóm dịch vụ
 
 | Nhóm | Repo | Module BILLmanager | Loại sản phẩm nhận |
 |---|---|---|---|
@@ -19,8 +29,7 @@ Không cần cài gói này riêng: gói zip phát hành của từng module đ�
 | Dịch vụ quản lý & Mạng | [hitechcloud-billmanager-services](https://github.com/hitechcloudvn/hitechcloud-billmanager-services) | `pmhitechcloudservices` | `hitechcloudservices` |
 | Tên miền (registrar) | [hitechcloud-billmanager-domains](https://github.com/hitechcloudvn/hitechcloud-billmanager-domains) | `pmhitechclouddomains` | `domain` |
 
-## Cách hoạt động
-
+## Giao thức chạy module
 BILLmanager 6 chạy module xử lý như một chương trình riêng: `/usr/local/mgr5/processing/pmXXX --command <lệnh> --item <mã dịch vụ> --runningoperation <mã>`, mô tả bằng tệp `/usr/local/mgr5/etc/xml/billmgr_mod_pmXXX.xml` ([ISPsystem: module xử lý tự viết](https://www.ispsystem.com/docs/b6c/developer-section/integration-and-extension-of-billmanager/modules/creating-modules/how-to-add-a-custom-processing-module), [module registrar](https://www.ispsystem.com/docs/b6c/developer-section/integration-and-extension-of-billmanager/modules/creating-modules/how-to-add-a-domain-registrar-module)). Mỗi module HiTechCloud là một chương trình như vậy, viết bằng PHP giống ví dụ registrar PHP của chính ISPsystem:
 
 1. đọc dịch vụ, biểu giá và cấu hình module: CSDL BILLmanager (`item`, `itemparam`, `pricelist`, `pricelistparam`, `itemtype`, `service_profile*`) bằng thông tin kết nối lấy từ `mgrctl paramlist`, cấu hình lấy qua `mgrctl processing.edit` (BILLmanager trả tham số mã hoá ở dạng đã giải mã);
@@ -63,7 +72,7 @@ HITECHCLOUD_TOKEN=hbuat_... lib/hitechcloud-billmanager-cloudserver/vendor/bin/h
 
 BILLmanager 6 trên AlmaLinux 9 hoặc Ubuntu 24.04, `php-cli` 8.1 trở lên có `pdo_mysql`, `simplexml`, `dom`, `curl`, `mbstring` và cho phép `proc_open` (module gọi `mgrctl`). Tài khoản my.hitechcloud.vn có token cá nhân (`hbuat_…`, nên dùng: mỗi lần BILLmanager gọi là một tiến trình mới, token tránh đăng nhập mật khẩu mỗi lần) và đủ số dư.
 
-## Giới hạn (nói thẳng)
+## Giới hạn
 
 1. **Chưa chạy trên BILLmanager thật.** BILLmanager là phần mềm thương mại, bản dùng thử phải cài trên máy chủ riêng (không hỗ trợ Docker) và hiện không có máy để cài. Module làm theo tài liệu và ví dụ PHP của ISPsystem; được kiểm bằng mô phỏng giao thức (bên dưới) và trên sandbox OTE của HiTechCloud. Hãy thử trên BILLmanager của bạn với môi trường OTE trước và báo lỗi nếu có.
 2. Form biểu giá `pricelist.pmhitechcloud<nhóm>` làm theo ví dụ Nextcloud của ISPsystem; nếu BILLmanager của bạn không hiện form này, dùng cấu hình *Product map*.
@@ -81,3 +90,7 @@ OTE (27/12/2026, khách sandbox, mọi yêu cầu khoá vào `ote.hitechcloud.vn
 ## Giấy phép
 
 MIT
+
+## Tài liệu dự án
+
+[Giấy phép](LICENSE) · [Chính sách bảo mật](SECURITY.md) · [Đóng góp](CONTRIBUTING.md) · [Quy tắc ứng xử](CODE_OF_CONDUCT.md) · [Hỗ trợ](SUPPORT.md) · [Nhật ký thay đổi](CHANGELOG.vi.md)
